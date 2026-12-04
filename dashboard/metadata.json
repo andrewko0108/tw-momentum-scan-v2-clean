@@ -1,5 +1,5 @@
 {
-  "source_date": "2026-12-03",
+  "source_date": "2026-12-04",
   "start": "2026-10-16",
   "sources": "TWSE + TPEx official daily quote API (latest), dated after-trading API (patch), public community historical ZIP archive",
   "etf": {
@@ -18,19 +18,19 @@
     "note": "No FUGLE_API_KEY; B1 is unknown (never counted as triggered)."
   },
   "universe_count": 1976,
-  "raw_records_loaded": 880047,
+  "raw_records_loaded": 881980,
   "price_basis": "unadjusted exchange OHLCV",
   "coverage": "full-market coverage checks passed",
-  "execution": "2026-12-03",
-  "report_mode": "latest_session",
+  "execution": "2026-12-05",
+  "report_mode": "manual_prior_session",
   "counts": {
-    "watchlist": 7,
-    "added": 0,
+    "watchlist": 10,
+    "added": 3,
     "removed": 0,
     "continuous": 7,
     "ledger": 85,
-    "daily_rows": 337,
+    "daily_rows": 347,
     "blocked": 0
   },
-  "as_of": "2026-12-03"
+  "as_of": "2026-12-04"
 }
