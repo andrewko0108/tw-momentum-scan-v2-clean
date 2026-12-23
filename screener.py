@@ -126,7 +126,11 @@ def choose_exact_session(session_obj, requested_day: str, execution_day: str):
 def main():
     args=cli()
     today=datetime.now(TZ).date().isoformat()
-    if args.as_of: date.fromisoformat(args.as_of)
+    if args.as_of:
+        # Accept YYYYMMDD, YYYY/MM/DD, or YYYY-MM-DD consistently.
+        # TWSE source-date checks require canonical ISO dates.
+        args.as_of=ds.iso_date(args.as_of)
+        date.fromisoformat(args.as_of)
     start=date.fromisoformat(args.start).isoformat()
     if not args.csv and not args.as_of and datetime.now(TZ).weekday()>=5 and not args.allow_stale:
         print('SKIP: weekend/non-trading day; no report sent.',flush=True);return
