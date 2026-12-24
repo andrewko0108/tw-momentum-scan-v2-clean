@@ -69,6 +69,7 @@ def fetch_json_reliably(s, url, *, params=None, timeout=55, label="資料來源"
     An HTTPAdapter retry alone cannot recover a transfer that dies while
     requests reads the response body. We retry the idempotent GET from the
     beginning; an incomplete JSON body is NEVER treated as a partial quote.
+    Transient gateway/origin failures (including CDN HTTP 520–525) are retried.
     Fatal HTTP 4xx errors (except 408/429) are reported immediately.
     """
     last = None
@@ -86,7 +87,7 @@ def fetch_json_reliably(s, url, *, params=None, timeout=55, label="資料來源"
                 return response.json()
         except requests.exceptions.HTTPError as exc:
             status = exc.response.status_code if exc.response is not None else None
-            if status not in (408, 429, 500, 502, 503, 504):
+            if status not in (408, 429, 500, 502, 503, 504, 520, 521, 522, 523, 524, 525):
                 raise RuntimeError(f"{label}: HTTP {status}; API may have changed") from exc
             last = exc
         except (requests.exceptions.RequestException, ValueError) as exc:
@@ -94,6 +95,12 @@ def fetch_json_reliably(s, url, *, params=None, timeout=55, label="資料來源"
             last = exc
         if attempt < attempts:
             wait = min(2 ** (attempt - 1), 6)
+            # CDN origin/TLS failures can take longer to recover than a short
+            # interrupted transfer; stay bounded and never disable TLS checks.
+            if isinstance(last, requests.exceptions.HTTPError):
+                failed_status = last.response.status_code if last.response is not None else None
+                if failed_status in (520, 521, 522, 523, 524, 525):
+                    wait = min(5 * 2 ** (attempt - 1), 20)
             print(f"[RETRY {attempt}/{attempts}] {label}: {type(last).__name__}: "
                   f"{str(last)[:160]}; {wait}s later", flush=True)
             time.sleep(wait)
